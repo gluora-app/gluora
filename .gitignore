@@ -1,0 +1,11 @@
+.gradle/
+build/
+app/build/
+app/.cxx/
+local.properties
+.idea/
+*.iml
+
+# Signing key: only in GitHub Secrets
+*.keystore
+*.jks

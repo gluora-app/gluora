@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Gluora</string>
+    <string name="widget_desc">Aktuális cukorérték és az utolsó 3 óra görbéje</string>
+</resources>

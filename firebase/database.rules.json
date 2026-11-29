@@ -1,0 +1,18 @@
+{
+  "rules": {
+    "s": {
+      "$channel": {
+        ".read": "auth != null",
+        ".write": "auth != null && (!data.exists() || data.child('owner').val() === auth.uid)",
+        "owner": { ".validate": "newData.isString() && newData.val() === auth.uid" },
+        "last": { ".validate": "newData.isString() && newData.val().length < 20000" },
+        "e": { ".validate": "newData.isString() && newData.val().length < 200000" },
+        "gone": { ".write": "auth != null", ".validate": "newData.val() === true" },
+        "v": {
+          "$minute": { ".validate": "newData.isString() && newData.val().length < 200" }
+        },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}
