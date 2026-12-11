@@ -29,6 +29,7 @@ object Alerts {
     private const val REMIND_ID = 5
     private const val ALERT_ID = 2
     private const val LOSS_ID = 3
+    private const val END_ID = 8
 
     private const val NONE = 0
     private const val LOW = -1
@@ -263,6 +264,8 @@ object Alerts {
     fun checkLoss(context: Context, minutesWithoutData: Long) {
         val s = Settings.get(context)
         if (!s.lossAlarm || minutesWithoutData < s.lossMinutes) return
+        // An expired sensor stops sending: that is the sensor-end alarm's job, not "signal lost".
+        if ((SensorStore.get(context).minutesLeft ?: 1L) <= 0L) return
         val now = System.currentTimeMillis()
         if (now < s.snoozeUntil) return
         if (lossShownAt != 0L && now - lossShownAt < s.repeatMinutes * 60_000L) return
@@ -283,20 +286,31 @@ object Alerts {
         val store = SensorStore.get(context)
         val left = store.minutesLeft ?: return
         val serial = store.serial ?: return
+        val t = I18n.t
+        if (left <= 0) {
+            // Ended: sounds like an alarm and repeats until silenced (button, swipe or opening the app).
+            // Receiving is not stopped: if the sensor still sends, the values keep coming.
+            if (store.endAcknowledged(serial)) return
+            val s = Settings.get(context)
+            val now = System.currentTimeMillis()
+            if (endShownAt != 0L && now - endShownAt < s.repeatMinutes * 60_000L) return
+            endShownAt = now
+            store.setReminderStage(serial, 3)
+            AppLog.i("Riasztás: ${t.remindEnd}")
+            val nm = context.getSystemService(NotificationManager::class.java)
+            nm.cancel(LOSS_ID)
+            nm.notify(END_ID, build(context, own(context, t.remindEnd), t.remindEndText))
+            sound(context)
+            return
+        }
         val stage = when {
-            left <= 0 -> 3
             left <= 2 * 60 -> 2
             left <= 24 * 60 -> 1
             else -> 0
         }
         if (stage == 0 || stage <= store.reminderStage(serial)) return
         store.setReminderStage(serial, stage)
-        val t = I18n.t
-        val (title, text) = when (stage) {
-            1 -> t.remind24 to t.remindText
-            2 -> t.remind2 to t.remindText
-            else -> t.remindEnd to t.remindEndText
-        }
+        val (title, text) = if (stage == 1) t.remind24 to t.remindText else t.remind2 to t.remindText
         AppLog.i("Emlékeztető: $title")
         val n = Notification.Builder(context, REMIND_CHANNEL)
             .setSmallIcon(R.drawable.ic_drop)
@@ -308,6 +322,17 @@ object Alerts {
             .setContentIntent(openApp(context))
             .build()
         context.getSystemService(NotificationManager::class.java).notify(REMIND_ID, n)
+    }
+
+    private var endShownAt = 0L
+
+    /** The sensor-end alarm was seen: no more repeats for this sensor. */
+    fun ackSensorEnd(context: Context) {
+        val store = SensorStore.get(context)
+        val serial = store.serial ?: return
+        if ((store.minutesLeft ?: 1L) > 0L || store.endAcknowledged(serial)) return
+        store.setEndAcknowledged(serial)
+        AppLog.i("Szenzorlejárat nyugtázva")
     }
 
     /** Sends a sample alarm so the sound and vibration can be checked. */

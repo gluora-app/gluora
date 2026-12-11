@@ -50,6 +50,10 @@ class SensorStore private constructor(private val context: Context) {
     fun reminderStage(serial: String): Int = prefs.getInt("remind_$serial", 0)
     fun setReminderStage(serial: String, stage: Int) = prefs.edit().putInt("remind_$serial", stage).apply()
 
+    /** The sensor-end alarm of this sensor was silenced. */
+    fun endAcknowledged(serial: String): Boolean = prefs.getBoolean("endAck_$serial", false)
+    fun setEndAcknowledged(serial: String) = prefs.edit().putBoolean("endAck_$serial", true).apply()
+
     /** Time of the last value received over Bluetooth. */
     var lastBle: Long
         get() = prefs.getLong("lastBle", 0L)

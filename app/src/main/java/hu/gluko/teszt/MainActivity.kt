@@ -350,6 +350,15 @@ class MainActivity : ComponentActivity() {
             entries = entries.since(now - hours * 3600_000L),
             views = views(),
             viewing = null,
+            sensorNotice = store.minutesLeft?.let { left ->
+                when {
+                    store.serial == null -> null
+                    left <= 0 -> I18n.x.sensorEndedNow
+                    left <= 24 * 60 -> I18n.x.sensorEndsIn(left / 60, left % 60)
+                    else -> null
+                }
+            },
+            sensorEnded = (store.minutesLeft ?: 1L) <= 0L && store.serial != null,
         )
     }
 
@@ -581,7 +590,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        Alerts.silence()
+        Alerts.silence(); Alerts.ackSensorEnd(this)
         refresh()
         val adapter = nfc
         if (!settings.usesSensor) return

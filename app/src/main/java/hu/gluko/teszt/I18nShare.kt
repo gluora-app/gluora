@@ -14,7 +14,7 @@ class Tx2(
     val me: String, val followLive: String, val followWaiting: String, val viewOnly: String,
     val vibrateOnly: String, val vibrateOnlyText: String, val remove: String, val close: String, val scanPrompt: String,
     val mine: String, val secUse: String, val modeQuestion: String, val modeNames: List<String>, val modeTexts: List<String>,
-    val modeLater: String, val followHint: String, val alarmsFor: String, val supportShort: String, val ownCode: String, val revokedHint: String, val noFollowData: String, val pdfLanguage: String, val ownSensor: String, val widgetWhose: String, val noticeTitle: String, val noticeText: String, val noticeOk: String, val privacyPolicy: String,
+    val modeLater: String, val followHint: String, val alarmsFor: String, val supportShort: String, val ownCode: String, val revokedHint: String, val noFollowData: String, val pdfLanguage: String, val ownSensor: String, val widgetWhose: String, val sensorEndsIn: (Long, Long) -> String, val sensorEndedNow: String, val noticeTitle: String, val noticeText: String, val noticeOk: String, val privacyPolicy: String,
 )
 
 val I18n.x: Tx2 get() = when (current) { Lang.HU -> ShareTexts.HU; Lang.EN -> ShareTexts.EN; Lang.DE -> ShareTexts.DE; Lang.CS -> ShareTexts.CS }
@@ -60,6 +60,7 @@ object ShareTexts {
         noticeTitle = "Fontos tudnivaló",
         noticeText = "A Gluora nem orvostechnikai eszköz, és nem helyettesíti a FreeStyle Libre hivatalos alkalmazását vagy olvasóját. Az értékek, riasztások és statisztikák csak tájékoztató jellegűek, hibásak lehetnek vagy késhetnek. Kezelési döntést (inzulin, szénhidrát) ne hozz kizárólag erre alapozva: ha az érték nem illik a tüneteidhez, vagy nagyon alacsony vagy magas, mérj ujjbegyből, és kövesd az orvosod utasításait. Az alkalmazást mindenki a saját felelősségére használja. A FreeStyle Libre az Abbott védjegye; a Gluora független, nem áll kapcsolatban az Abbott-tal.",
         noticeOk = "Megértettem", privacyPolicy = "Adatkezelési tájékoztató",
+        sensorEndsIn = { h, m -> if (h > 0) "A szenzor $h óra $m perc múlva lejár" else "A szenzor $m perc múlva lejár" }, sensorEndedNow = "A szenzor lejárt – cseréld ki",
     )
 
     val EN = Tx2(
@@ -102,6 +103,7 @@ object ShareTexts {
         noticeTitle = "Important notice",
         noticeText = "Gluora is not a medical device and does not replace the official FreeStyle Libre app or reader. Values, alarms and statistics are for information only and may be wrong or delayed. Do not make treatment decisions (insulin, carbohydrates) based on it alone: if a value does not match your symptoms, or is very low or high, check with a finger-prick test and follow your doctor's instructions. Use the app at your own risk. FreeStyle Libre is a trademark of Abbott; Gluora is independent and not affiliated with Abbott.",
         noticeOk = "I understand", privacyPolicy = "Privacy policy",
+        sensorEndsIn = { h, m -> if (h > 0) "Sensor ends in $h h $m min" else "Sensor ends in $m min" }, sensorEndedNow = "Sensor has ended – replace it",
     )
 
     val DE = Tx2(
@@ -144,6 +146,7 @@ object ShareTexts {
         noticeTitle = "Wichtiger Hinweis",
         noticeText = "Gluora ist kein Medizinprodukt und ersetzt nicht die offizielle FreeStyle-Libre-App oder das Lesegerät. Werte, Alarme und Statistiken dienen nur zur Information und können falsch oder verzögert sein. Triff keine Therapieentscheidungen (Insulin, Kohlenhydrate) allein danach: Wenn ein Wert nicht zu deinen Symptomen passt oder sehr niedrig oder hoch ist, miss mit einem Blutzuckermessgerät nach und folge den Anweisungen deines Arztes. Die Nutzung erfolgt auf eigene Verantwortung. FreeStyle Libre ist eine Marke von Abbott; Gluora ist unabhängig und steht in keiner Verbindung zu Abbott.",
         noticeOk = "Verstanden", privacyPolicy = "Datenschutzerklärung",
+        sensorEndsIn = { h, m -> if (h > 0) "Sensor endet in $h Std. $m Min." else "Sensor endet in $m Min." }, sensorEndedNow = "Sensor ist abgelaufen – bitte wechseln",
     )
 
     val CS = Tx2(
@@ -186,5 +189,6 @@ object ShareTexts {
         noticeTitle = "Důležité upozornění",
         noticeText = "Gluora není zdravotnický prostředek a nenahrazuje oficiální aplikaci ani čtečku FreeStyle Libre. Hodnoty, alarmy a statistiky jsou pouze informativní a mohou být chybné nebo zpožděné. Nedělej léčebná rozhodnutí (inzulin, sacharidy) jen na jejich základě: pokud hodnota neodpovídá tvým příznakům nebo je velmi nízká či vysoká, změř si glykémii z prstu a řiď se pokyny lékaře. Aplikaci používáš na vlastní odpovědnost. FreeStyle Libre je ochranná známka společnosti Abbott; Gluora je nezávislá a není se společností Abbott spojena.",
         noticeOk = "Rozumím", privacyPolicy = "Zásady ochrany osobních údajů",
+        sensorEndsIn = { h, m -> if (h > 0) "Senzor skončí za $h h $m min" else "Senzor skončí za $m min" }, sensorEndedNow = "Senzor skončil – vyměň ho",
     )
 }

@@ -100,6 +100,9 @@ class MainState(
     val viewing: String? = null,
     /** Text of an empty chart (own sensor: scan it; followed person: no data yet). */
     val noDataText: String? = null,
+    /** Sensor about to end (or ended): shown as a coloured strip; [sensorEnded] makes it red. */
+    val sensorNotice: String? = null,
+    val sensorEnded: Boolean = false,
 )
 
 private fun fmt1(v: Double) = I18n.num1(v)
@@ -178,7 +181,9 @@ fun MainScreen(
                     Header(s, onSettings, onShare, onDiary, onView)
                     ValueCard(s, compact = true)
                     StatsRow(s, onStats)
-                    s.message?.let { Card { Text(it, style = MaterialTheme.typography.bodyMedium) } }
+                    SensorNotice(s)
+                    SensorNotice(s)
+                s.message?.let { Card { Text(it, style = MaterialTheme.typography.bodyMedium) } }
                 }
                 Column(
                     Modifier.weight(0.64f).fillMaxHeight().verticalScroll(rememberScrollState()),
@@ -212,6 +217,22 @@ fun MainScreen(
             }
         }
         if (!s.readOnly) EntryBar(onPick)
+    }
+}
+
+/** Coloured strip when the sensor ends within 24 hours (amber) or has ended (red). */
+@Composable
+private fun SensorNotice(s: MainState) {
+    val text = s.sensorNotice ?: return
+    val color = if (s.sensorEnded) Palette.Low else Palette.High
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(color.copy(alpha = 0.16f))
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(Modifier.size(10.dp).clip(CircleShape).background(color))
+        Spacer(Modifier.width(12.dp))
+        Text(text, color = Palette.Text, style = MaterialTheme.typography.bodyLarge)
     }
 }
 
