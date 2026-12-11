@@ -14,3 +14,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "GlukoTeszt"
 include(":app")
+include(":icons")

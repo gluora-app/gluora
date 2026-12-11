@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <version>1</version>
+    <category title="Gluora" />
+    <item drawable="aliexpress" />
+    <item drawable="beallitasok" />
+    <item drawable="bitwarden" />
+    <item drawable="bolt" />
+    <item drawable="chatgpt" />
+    <item drawable="claude" />
+    <item drawable="duolingo" />
+    <item drawable="fajlok" />
+    <item drawable="fotok" />
+    <item drawable="galeria" />
+    <item drawable="gmail" />
+    <item drawable="idojaras" />
+    <item drawable="instagram" />
+    <item drawable="jegyzetek" />
+    <item drawable="kamera" />
+    <item drawable="librelink" />
+    <item drawable="litacka" />
+    <item drawable="messenger" />
+    <item drawable="naptar" />
+    <item drawable="netflix" />
+    <item drawable="nevjegyek" />
+    <item drawable="ora" />
+    <item drawable="pinterest" />
+    <item drawable="raiffeisen" />
+    <item drawable="regiojet" />
+    <item drawable="suno" />
+    <item drawable="teams" />
+    <item drawable="telefon" />
+    <item drawable="temu" />
+    <item drawable="terkep" />
+    <item drawable="uzenetek" />
+    <item drawable="wallet" />
+    <item drawable="whatsapp" />
+    <item drawable="youtube" />
+</resources>
