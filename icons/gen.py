@@ -51,6 +51,7 @@ ICONS = {
     "nevjegyek":  ("address-book", None, ["com.google.android.contacts", "com.android.contacts/.activities.PeopleActivity",
                                          "com.android.contacts/com.android.contacts.activities.PeopleActivity"]),
     "kamera":     ("camera", None, ["com.android.camera"]),
+    "ryanair":    ("plane", None, ["com.ryanair.cheapflights"]),
 }
 
 

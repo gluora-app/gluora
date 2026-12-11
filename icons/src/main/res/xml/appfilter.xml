@@ -564,4 +564,7 @@
     <item component="ComponentInfo{com.android.camera/com.android.camera.app.CameraApp}" drawable="kamera" />
     <item component="ComponentInfo{com.android.camera/com.android.camera.module.camera.CameraActivity}" drawable="kamera" />
     <item component="ComponentInfo{com.android.camera/com.android.camera.view.CameraActivity}" drawable="kamera" />
+    <item component="ComponentInfo{com.ryanair.cheapflights/com.google.android.archive.ReactivateActivity}" drawable="ryanair" />
+    <item component="ComponentInfo{com.ryanair.cheapflights/com.ryanair.cheapflights}" drawable="ryanair" />
+    <item component="ComponentInfo{com.ryanair.cheapflights/com.ryanair.cheapflights.ui.SplashScreenActivity}" drawable="ryanair" />
 </resources>
