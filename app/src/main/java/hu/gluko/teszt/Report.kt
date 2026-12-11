@@ -197,6 +197,86 @@ object Report {
         }
         doc.finishPage(page)
 
+        // ---------------- weight, blood pressure, steps (own data only) ----------------
+        if (person == null) {
+            val st = Settings.get(context)
+            val ms = Measures.get(context)
+            val weights = if (st.weightOn) ms.all(Measure.WEIGHT).filter { it.time in from..now } else emptyList()
+            val bps = if (st.bpOn) ms.all(Measure.BP).filter { it.time in from..now } else emptyList()
+            val stepDays = if (st.stepsOn) Steps.lastDays(context, days).filter { it.second > 0 } else emptyList()
+            if (weights.isNotEmpty() || bps.isNotEmpty() || stepDays.isNotEmpty()) {
+                val h = I18n.h
+                page = newPage(); c = page.canvas
+                c.drawText(h.reportHealth, M, 62f, paint(15f, TEXT, true))
+                y = 92f
+                val gfmt = SimpleDateFormat("MM.dd. HH:mm", t.locale)
+                fun boxes(items: List<Pair<String, String>>) {
+                    val bw2 = (W - 2 * M - (items.size - 1) * 8f) / items.size
+                    items.forEachIndexed { i, (label, value) ->
+                        val bx = M + i * (bw2 + 8f)
+                        c.drawRoundRect(RectF(bx, y, bx + bw2, y + 42f), 6f, 6f, fill(0xFFF1F3F5.toInt()))
+                        c.drawText(label, bx + 7f, y + 14f, paint(8f, DIM))
+                        c.drawText(value, bx + 7f, y + 32f, paint(12f, TEXT, true))
+                    }
+                    y += 54f
+                }
+                fun list(lines: List<String>) {
+                    // Readings in three columns, newest first; at most what fits.
+                    val colW = (W - 2 * M) / 3
+                    val rows = minOf((lines.size + 2) / 3, 12)
+                    lines.take(rows * 3).forEachIndexed { i, line ->
+                        c.drawText(line, M + (i / rows) * colW, y + (i % rows) * 12f, paint(8.5f, DIM))
+                    }
+                    y += rows * 12f + 16f
+                }
+                if (weights.isNotEmpty()) {
+                    c.drawText(h.pageWeight + " (kg)", M, y, paint(12f, TEXT, true)); y += 10f
+                    val first = weights.first(); val last = weights.last()
+                    val pct = if (weights.size > 1 && first.a > 0) (last.a - first.a) / first.a * 100 else null
+                    val bmi = if (st.heightCm > 0) last.a / Math.pow(st.heightCm / 100.0, 2.0) else null
+                    boxes(listOf(
+                        h.firstLast to "${n1(first.a)} → ${n1(last.a)}",
+                        h.change to (pct?.let { (if (it > 0) "+" else "") + n1(last.a - first.a) + " kg · " + (if (it > 0) "+" else "") + n1(it) + "%" } ?: "–"),
+                        h.bmi to (bmi?.let { n1(it) } ?: "–"),
+                        h.count to "${weights.size}",
+                    ))
+                    lineChart(c, RectF(M + 26f, y, W - M, y + 110f), from, now, listOf(weights.map { it.time to it.a } to 0xFF23966F.toInt()), 1)
+                    y += 128f
+                    list(weights.reversed().map { "${gfmt.format(Date(it.time))}   ${n1(it.a)} kg" })
+                }
+                if (bps.isNotEmpty()) {
+                    if (y > H - 300f) { doc.finishPage(page); page = newPage(); c = page.canvas; y = 62f }
+                    c.drawText(h.pageBp + " (mmHg)", M, y, paint(12f, TEXT, true)); y += 10f
+                    val pulses = bps.filter { it.c > 0 }.map { it.c }
+                    boxes(listOf(
+                        h.average to "${bps.map { it.a }.average().roundToInt()}/${bps.map { it.b }.average().roundToInt()}",
+                        h.pulseAvg to (if (pulses.isEmpty()) "–" else "${pulses.average().roundToInt()}"),
+                        h.under140 to "${(bps.count { it.a < 140 && it.b < 90 } * 100.0 / bps.size).roundToInt()}%",
+                        h.count to "${bps.size}",
+                    ))
+                    lineChart(c, RectF(M + 26f, y, W - M, y + 110f), from, now, listOf(
+                        bps.map { it.time to it.a } to 0xFFE07A2E.toInt(),
+                        bps.map { it.time to it.b } to 0xFF23966F.toInt(),
+                        bps.filter { it.c > 0 }.map { it.time to it.c } to 0xFFA0A6B0.toInt(),
+                    ), 0)
+                    y += 118f
+                    c.drawText("— ${h.systolic}   — ${h.diastolic}   — ${h.pulse}", M + 26f, y, paint(8f, DIM)); y += 16f
+                    list(bps.reversed().map { "${gfmt.format(Date(it.time))}   ${it.a.roundToInt()}/${it.b.roundToInt()}" + if (it.c > 0) " · ${it.c.roundToInt()}" else "" })
+                }
+                if (stepDays.isNotEmpty()) {
+                    if (y > H - 110f) { doc.finishPage(page); page = newPage(); c = page.canvas; y = 62f }
+                    c.drawText(h.pageSteps, M, y, paint(12f, TEXT, true)); y += 10f
+                    val goal = st.stepGoal
+                    boxes(listOf(
+                        h.stepsAvg to I18n.num0(stepDays.map { it.second }.average().roundToInt()),
+                        h.goalLabel to I18n.num0(goal),
+                        h.goalDays to "${stepDays.count { it.second >= goal }} / ${stepDays.size}",
+                    ))
+                }
+                doc.finishPage(page)
+            }
+        }
+
         return try {
             context.contentResolver.openOutputStream(uri)?.use { doc.writeTo(it) } ?: return t.openFail
             AppLog.i("PDF jelentés: $days nap, $pageNo oldal")
@@ -206,6 +286,28 @@ object Report {
             t.openFail
         } finally {
             doc.close()
+        }
+    }
+
+    /** Simple time chart for the weight and blood pressure readings. */
+    private fun lineChart(c: Canvas, r: RectF, from: Long, to: Long, series: List<Pair<List<Pair<Long, Double>>, Int>>, decimals: Int) {
+        val all = series.flatMap { it.first }
+        if (all.isEmpty()) return
+        val lo0 = all.minOf { it.second }; val hi0 = all.maxOf { it.second }
+        val pad = ((hi0 - lo0) * 0.15).coerceAtLeast(if (decimals == 0) 5.0 else 0.5)
+        val lo = lo0 - pad; val hi = hi0 + pad
+        fun x(t: Long) = r.left + r.width() * ((t - from).toFloat() / (to - from).coerceAtLeast(1))
+        fun y(v: Double) = (r.bottom - r.height() * ((v - lo) / (hi - lo))).toFloat()
+        val label = paint(7.5f, DIM)
+        for (k in 0..2) {
+            val v = lo + (hi - lo) * (0.15 + 0.35 * k)
+            c.drawLine(r.left, y(v), r.right, y(v), stroke(LINE, 0.6f))
+            c.drawText(if (decimals == 0) "${v.roundToInt()}" else I18n.num1(v), r.left - 24f, y(v) + 3f, label)
+        }
+        for ((pts, color) in series) {
+            val p = stroke(color, 1.4f)
+            for (i in 1 until pts.size) c.drawLine(x(pts[i - 1].first), y(pts[i - 1].second), x(pts[i].first), y(pts[i].second), p)
+            pts.forEach { c.drawCircle(x(it.first), y(it.second), 2f, fill(color)) }
         }
     }
 
