@@ -13,6 +13,7 @@ class Tx3(
     val history: String, val secModules: String, val modulesText: String, val stepsShort: (Int) -> String,
     val badValue: String, val now: String,
     val reportHealth: String, val firstLast: String, val count: String, val stepsAvg: String,
+    val kmNote: String,
 )
 
 val I18n.h: Tx3 get() = when (current) { Lang.HU -> HealthTexts.HU; Lang.EN -> HealthTexts.EN; Lang.DE -> HealthTexts.DE; Lang.CS -> HealthTexts.CS }
@@ -38,7 +39,7 @@ object HealthTexts {
         time = "Időpont", note = "Megjegyzés", save = "Mentés", delete = "Törlés", history = "Előzmények",
         secModules = "Modulok", modulesText = "Kikapcsolva az oldal eltűnik, a korábbi adatok megmaradnak.",
         stepsShort = { "${n(it)} lépés" }, badValue = "Ellenőrizd az értéket.", now = "Most",
-        reportHealth = "Testsúly, vérnyomás, mozgás", firstLast = "Első → utolsó", count = "Mérések", stepsAvg = "Napi átlag",
+        reportHealth = "Testsúly, vérnyomás, mozgás", firstLast = "Első → utolsó", count = "Mérések", stepsAvg = "Napi átlag", kmNote = "A km becslés: lépésszám × lépéshossz (a magasságodból, ha megadtad).",
     )
 
     val EN = Tx3(
@@ -59,7 +60,7 @@ object HealthTexts {
         time = "Time", note = "Note", save = "Save", delete = "Delete", history = "History",
         secModules = "Modules", modulesText = "Switched off, the page is hidden; earlier data is kept.",
         stepsShort = { "${n(it)} steps" }, badValue = "Please check the value.", now = "Now",
-        reportHealth = "Weight, blood pressure, activity", firstLast = "First → last", count = "Readings", stepsAvg = "Daily average",
+        reportHealth = "Weight, blood pressure, activity", firstLast = "First → last", count = "Readings", stepsAvg = "Daily average", kmNote = "Distance is an estimate: steps × stride length (from your height, if set).",
     )
 
     val DE = Tx3(
@@ -80,7 +81,7 @@ object HealthTexts {
         time = "Zeitpunkt", note = "Notiz", save = "Speichern", delete = "Löschen", history = "Verlauf",
         secModules = "Module", modulesText = "Ausgeschaltet wird die Seite ausgeblendet; frühere Daten bleiben erhalten.",
         stepsShort = { "${n(it)} Schritte" }, badValue = "Bitte den Wert prüfen.", now = "Jetzt",
-        reportHealth = "Gewicht, Blutdruck, Bewegung", firstLast = "Erste → letzte", count = "Messungen", stepsAvg = "Tagesdurchschnitt",
+        reportHealth = "Gewicht, Blutdruck, Bewegung", firstLast = "Erste → letzte", count = "Messungen", stepsAvg = "Tagesdurchschnitt", kmNote = "Die Strecke ist geschätzt: Schritte × Schrittlänge (aus deiner Größe, falls angegeben).",
     )
 
     val CS = Tx3(
@@ -101,6 +102,6 @@ object HealthTexts {
         time = "Čas", note = "Poznámka", save = "Uložit", delete = "Smazat", history = "Historie",
         secModules = "Moduly", modulesText = "Vypnutá stránka se skryje, dřívější data zůstanou.",
         stepsShort = { "${n(it)} kroků" }, badValue = "Zkontroluj hodnotu.", now = "Teď",
-        reportHealth = "Hmotnost, krevní tlak, pohyb", firstLast = "První → poslední", count = "Měření", stepsAvg = "Denní průměr",
+        reportHealth = "Hmotnost, krevní tlak, pohyb", firstLast = "První → poslední", count = "Měření", stepsAvg = "Denní průměr", kmNote = "Vzdálenost je odhad: kroky × délka kroku (z tvé výšky, pokud je zadaná).",
     )
 }

@@ -242,7 +242,8 @@ class MainActivity : ComponentActivity() {
                             when (page) {
                                 "steps" -> StepsPage(
                                     StepsState(Steps.today(this), settings.stepGoal, Steps.lastDays(this, 30),
-                                        Steps.hasSensor(this), Steps.hasPermission(this)),
+                                        Steps.hasSensor(this), Steps.hasPermission(this),
+                                        if (settings.heightCm > 0) settings.heightCm * 0.00415 else 0.75),
                                     onAllow = { stepsPermission.launch(Manifest.permission.ACTIVITY_RECOGNITION) },
                                     onGoal = { settings.stepGoal = it; refresh(); GlukoWidget.update(this) },
                                     onSettings = { screen = "settings" },

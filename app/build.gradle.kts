@@ -12,8 +12,8 @@ android {
         applicationId = "hu.gluko.teszt"
         minSdk = 26
         targetSdk = 35
-        versionCode = 43
-        versionName = "1.3.1"
+        versionCode = 45
+        versionName = "1.3.3"
         ndk {
             abiFilters += listOf("arm64-v8a", "armeabi-v7a")
         }

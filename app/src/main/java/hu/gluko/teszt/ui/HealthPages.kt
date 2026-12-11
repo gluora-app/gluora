@@ -137,7 +137,11 @@ private fun dayOnly(t: Long): String =
 class StepsState(
     val today: Int, val goal: Int, val days: List<Pair<LocalDate, Int>>,
     val hasSensor: Boolean, val hasPermission: Boolean,
-)
+    /** Estimated length of one step in metres (from the height, or an average). */
+    val strideM: Double = 0.75,
+) {
+    fun km(steps: Int): String = I18n.num1(steps * strideM / 1000)
+}
 
 @Composable
 fun StepsPage(s: StepsState, onAllow: () -> Unit, onGoal: (Int) -> Unit, onSettings: () -> Unit) {
@@ -159,7 +163,7 @@ fun StepsPage(s: StepsState, onAllow: () -> Unit, onGoal: (Int) -> Unit, onSetti
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
                 Text(h.today, color = Palette.Dim, style = MaterialTheme.typography.labelMedium)
                 Text(I18n.num0(s.today), fontSize = 64.sp, color = if (s.today >= s.goal) Palette.Accent else Palette.Text)
-                Text(h.steps, color = Palette.Dim, style = MaterialTheme.typography.bodyMedium)
+                Text("${h.steps} · ≈ ${s.km(s.today)} km", color = Palette.Dim, style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.height(14.dp))
                 val share = (s.today.toFloat() / s.goal.coerceAtLeast(1)).coerceIn(0f, 1f)
                 Box(Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(50)).background(Palette.SurfaceHigh)) {
@@ -176,17 +180,18 @@ fun StepsPage(s: StepsState, onAllow: () -> Unit, onGoal: (Int) -> Unit, onSetti
         val last30 = s.days.takeLast(30).map { it.second }
         val known30 = last30.filter { it > 0 }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Box3(h.avg7, I18n.num0(last7.average().roundToInt()), h.steps)
-            Box3(h.avg30, I18n.num0(last30.average().roundToInt()), h.steps)
+            Box3(h.avg7, I18n.num0(last7.average().roundToInt()), "${h.steps} · ≈ ${s.km(last7.average().roundToInt())} km")
+            Box3(h.avg30, I18n.num0(last30.average().roundToInt()), "${h.steps} · ≈ ${s.km(last30.average().roundToInt())} km")
             val pct = if (known30.isEmpty()) "–" else "${(known30.count { it >= s.goal } * 100.0 / known30.size).roundToInt()}%"
             Box3(h.goalDays, pct, h.days30)
         }
+        Text(h.kmNote, color = Palette.Faint, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 4.dp))
         // Daily minimum
         Card {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(h.goalLabel, style = MaterialTheme.typography.titleMedium)
-                    Text(h.goal(s.goal), color = Palette.Dim, style = MaterialTheme.typography.bodyMedium)
+                    Text(h.goal(s.goal) + " · ≈ ${s.km(s.goal)} km", color = Palette.Dim, style = MaterialTheme.typography.bodyMedium)
                 }
                 StepPill("−") { onGoal((s.goal - 500).coerceAtLeast(500)) }
                 Spacer(Modifier.width(8.dp))
