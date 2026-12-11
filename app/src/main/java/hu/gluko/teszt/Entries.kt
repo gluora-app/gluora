@@ -18,7 +18,8 @@ enum class EntryType {
     }
 
     companion object {
-        val bar = listOf(NOTE, SPORT, CARBS, GLUCOSE, INSULIN)
+        // Sport is kept for old entries; new ones go under "other".
+        val bar = listOf(NOTE, CARBS, GLUCOSE, INSULIN)
     }
 }
 

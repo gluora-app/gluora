@@ -44,6 +44,14 @@ import hu.gluko.teszt.ui.GlukoTheme
 import hu.gluko.teszt.ui.Palette
 import hu.gluko.teszt.ui.LogScreen
 import hu.gluko.teszt.ui.MainScreen
+import hu.gluko.teszt.ui.HomePager
+import hu.gluko.teszt.ui.StepsPage
+import hu.gluko.teszt.ui.StepsState
+import hu.gluko.teszt.ui.WeightPage
+import hu.gluko.teszt.ui.BpPage
+import hu.gluko.teszt.ui.MeasureState
+import hu.gluko.teszt.ui.MeasureDialog
+import hu.gluko.teszt.ui.HeightDialog
 import hu.gluko.teszt.ui.MainState
 import hu.gluko.teszt.ui.SettingsActions
 import hu.gluko.teszt.ui.SettingsScreen
@@ -75,6 +83,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var history: History
     private lateinit var settings: Settings
     private lateinit var entries: Entries
+    private lateinit var measures: Measures
     private var nfc: NfcAdapter? = null
 
     /** Bumped whenever something changes; the screen re-reads everything. */
@@ -90,6 +99,7 @@ class MainActivity : ComponentActivity() {
     private val shareBusy = mutableStateOf(false)
     private val qr = mutableStateOf<Pair<Follower, Bitmap>?>(null)
     private val goScreen = mutableStateOf<String?>(null)
+    private val askHeight = mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -99,6 +109,7 @@ class MainActivity : ComponentActivity() {
         history = History.get(this)
         settings = Settings.get(this)
         entries = Entries.get(this)
+        measures = Measures.get(this)
         themeMode.intValue = settings.theme
         language.intValue = settings.language
         BleService.createChannels(this)
@@ -108,6 +119,7 @@ class MainActivity : ComponentActivity() {
         Sharing.init(this)
         Sharing.push(this)
         FollowService.start(this)
+        Steps.start(this)
         viewing.value = getPreferences(MODE_PRIVATE).getString("viewing", null)
         handleLink(intent)
 
@@ -116,6 +128,10 @@ class MainActivity : ComponentActivity() {
             var adding by remember { mutableStateOf<EntryType?>(null) }
             var deleting by remember { mutableStateOf<Entry?>(null) }
             var restoreAsk by remember { mutableStateOf(false) }
+            var measuring by remember { mutableStateOf<Pair<String, Measure?>?>(null) }
+            val stepsPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+                if (ok) { Steps.start(this); refresh() }
+            }
             goScreen.value?.let { screen = it; goScreen.value = null }
             val scanLauncher = rememberLauncherForActivityResult(ScanContract()) { res ->
                 res.contents?.let { followCode(it) }
@@ -173,7 +189,8 @@ class MainActivity : ComponentActivity() {
                     }
                     DisposableEffect(Unit) {
                         store.listen(refresh); history.listen(refresh); AppLog.listen(refresh); entries.listen(refresh); Follow.listen(refresh)
-                        onDispose { store.unlisten(refresh); history.unlisten(refresh); AppLog.unlisten(refresh); entries.unlisten(refresh); Follow.unlisten(refresh) }
+                        measures.listen(refresh); Steps.listen(refresh)
+                        onDispose { store.unlisten(refresh); history.unlisten(refresh); AppLog.unlisten(refresh); entries.unlisten(refresh); Follow.unlisten(refresh); measures.unlisten(refresh); Steps.unlisten(refresh) }
                     }
                     BackHandler(enabled = screen != "main") { screen = if (screen == "log") "settings" else "main" }
                     when (screen) {
@@ -221,17 +238,52 @@ class MainActivity : ComponentActivity() {
                                 DiaryScreen(d.entries, { d.valueAt(it) }, null, person.name) { screen = "main" }
                             } else DiaryScreen(entries.all(), { history.valueAt(it) }, { deleting = it }) { screen = "main" }
                         }
-                        else -> MainScreen(
-                            mainState(),
-                            onHours = { settings.chartHours = it; refresh() },
-                            onSettings = { screen = "settings" },
-                            onDiary = { screen = "diary" },
-                            onStats = { screen = "stats" },
-                            onShare = { screen = "share" },
-                            onView = { ch -> viewing.value = ch; getPreferences(MODE_PRIVATE).edit().putString("viewing", ch).apply(); refresh() },
-                            onPick = { adding = it },
-                            onDelete = { deleting = it },
-                        )
+                        else -> HomePager(homePages(), "glucose") { page ->
+                            when (page) {
+                                "steps" -> StepsPage(
+                                    StepsState(Steps.today(this), settings.stepGoal, Steps.lastDays(this, 30),
+                                        Steps.hasSensor(this), Steps.hasPermission(this)),
+                                    onAllow = { stepsPermission.launch(Manifest.permission.ACTIVITY_RECOGNITION) },
+                                    onGoal = { settings.stepGoal = it; refresh(); GlukoWidget.update(this) },
+                                    onSettings = { screen = "settings" },
+                                )
+                                "weight" -> WeightPage(
+                                    MeasureState(measures.all(Measure.WEIGHT), settings.measureDays, settings.heightCm, System.currentTimeMillis()),
+                                    onAdd = { measuring = Measure.WEIGHT to null },
+                                    onEdit = { measuring = Measure.WEIGHT to it },
+                                    onRange = { settings.measureDays = it; refresh() },
+                                    onHeight = { askHeight.value = true },
+                                    onSettings = { screen = "settings" },
+                                )
+                                "bp" -> BpPage(
+                                    MeasureState(measures.all(Measure.BP), settings.measureDays, settings.heightCm, System.currentTimeMillis()),
+                                    onAdd = { measuring = Measure.BP to null },
+                                    onEdit = { measuring = Measure.BP to it },
+                                    onRange = { settings.measureDays = it; refresh() },
+                                    onSettings = { screen = "settings" },
+                                )
+                                else -> MainScreen(
+                                    mainState(),
+                                    onHours = { settings.chartHours = it; refresh() },
+                                    onSettings = { screen = "settings" },
+                                    onDiary = { screen = "diary" },
+                                    onStats = { screen = "stats" },
+                                    onShare = { screen = "share" },
+                                    onView = { ch -> viewing.value = ch; getPreferences(MODE_PRIVATE).edit().putString("viewing", ch).apply(); refresh() },
+                                    onPick = { adding = it },
+                                    onDelete = { deleting = it },
+                                )
+                            }
+                        }
+                    }
+                    measuring?.let { (kind, m) ->
+                        MeasureDialog(kind, m,
+                            onSave = { measures.put(it); measuring = null; if (kind == Measure.WEIGHT && settings.heightCm == 0 && measures.all(Measure.WEIGHT).size == 1) askHeight.value = true },
+                            onDelete = { measures.remove(it); measuring = null },
+                            onDismiss = { measuring = null })
+                    }
+                    if (askHeight.value) {
+                        HeightDialog(settings.heightCm, onSave = { settings.heightCm = it; askHeight.value = false; refresh() }, onDismiss = { askHeight.value = false })
                     }
                     adding?.let { type ->
                         EntrySheet(
@@ -279,6 +331,18 @@ class MainActivity : ComponentActivity() {
             ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
         if (i != null) startActivity(i)
         Runtime.getRuntime().exit(0)
+    }
+
+    /** Pages of the main screen, swiped sideways. Steps, weight and blood pressure are this phone owner's own,
+     *  so they are hidden while a followed person's glucose is shown on a phone that has its own sensor. */
+    private fun homePages(): List<String> {
+        val own = shownPerson() == null || !settings.usesSensor
+        val pages = ArrayList<String>()
+        if (own && settings.stepsOn) pages += "steps"
+        pages += "glucose"
+        if (own && settings.weightOn) pages += "weight"
+        if (own && settings.bpOn) pages += "bp"
+        return pages
     }
 
     /** The followed person shown on the main screen, if any. */
@@ -520,6 +584,7 @@ class MainActivity : ComponentActivity() {
         alarmSeconds = settings.alarmSeconds,
         theme = settings.theme,
         language = settings.language,
+        stepsOn = settings.stepsOn, weightOn = settings.weightOn, bpOn = settings.bpOn, heightCm = settings.heightCm,
     )
 
     private fun settingsActions(
@@ -569,6 +634,15 @@ class MainActivity : ComponentActivity() {
         setTheme = { settings.theme = it; themeMode.intValue = it; refresh() },
         setLanguage = { settings.language = it; language.intValue = it; Alerts.createChannels(this); GlukoWidget.update(this); refresh() },
         exportCsv = exportCsv, backup = backup, restore = restore,
+        setModule = { m, on ->
+            when (m) {
+                "steps" -> { settings.stepsOn = on; if (on) Steps.start(this) else Steps.stop(this) }
+                "weight" -> settings.weightOn = on
+                "bp" -> settings.bpOn = on
+            }
+            GlukoWidget.update(this); refresh()
+        },
+        editHeight = { askHeight.value = true },
     )
 
     private fun openAlarmChannel() {
@@ -616,6 +690,12 @@ class MainActivity : ComponentActivity() {
         super.onPause()
     }
 
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        Steps.start(this)
+        refresh()
+    }
+
     private fun askPermissions() {
         val need = ArrayList<String>()
         if (settings.mode == 0 || !settings.usesSensor) {
@@ -627,6 +707,12 @@ class MainActivity : ComponentActivity() {
             need += Manifest.permission.ACCESS_FINE_LOCATION
         }
         if (Build.VERSION.SDK_INT >= 33) need += Manifest.permission.POST_NOTIFICATIONS
+        if (Build.VERSION.SDK_INT >= 29 && settings.mode != 0 && settings.stepsOn && Steps.hasSensor(this) &&
+            !getPreferences(MODE_PRIVATE).getBoolean("stepsAsked", false)) {
+            // Asked once; later from the steps page.
+            need += Manifest.permission.ACTIVITY_RECOGNITION
+            getPreferences(MODE_PRIVATE).edit().putBoolean("stepsAsked", true).apply()
+        }
         val missing = need.filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
         if (missing.isNotEmpty()) requestPermissions(missing.toTypedArray(), 1)
     }

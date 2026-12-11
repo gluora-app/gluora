@@ -88,6 +88,14 @@ class GlukoWidget : AppWidgetProvider() {
             }
             val recent = data?.since(now - 3 * 3600_000L) ?: History.get(context).since(now - 3 * 3600_000L)
             v.setImageViewBitmap(R.id.widget_chart, chart(recent, now, s))
+            // Today's steps on widgets showing this phone's own values.
+            val own = Settings.get(context)
+            if (person == null && own.stepsOn && Steps.hasPermission(context) && Steps.hasSensor(context)) {
+                val steps = Steps.today(context)
+                v.setViewVisibility(R.id.widget_steps, android.view.View.VISIBLE)
+                v.setTextViewText(R.id.widget_steps, I18n.h.stepsShort(steps))
+                v.setTextColor(R.id.widget_steps, if (steps >= own.stepGoal) ACCENT else DIM)
+            } else v.setViewVisibility(R.id.widget_steps, android.view.View.GONE)
             // Tapping opens the app on the same person.
             val open = PendingIntent.getActivity(
                 context, 1 + (person?.channel?.hashCode() ?: 0) % 1000,

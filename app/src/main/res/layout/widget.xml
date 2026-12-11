@@ -57,6 +57,16 @@
             android:text="mmol/L"
             android:textColor="#8C929E"
             android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/widget_steps"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingTop="2dp"
+            android:text=""
+            android:textColor="#5EC4A0"
+            android:textSize="12sp"
+            android:visibility="gone" />
     </LinearLayout>
 
     <ImageView

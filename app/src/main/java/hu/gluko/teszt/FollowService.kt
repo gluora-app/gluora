@@ -49,6 +49,7 @@ class FollowService : Service() {
         AppLog.init(this)
         Settings.get(this)
         Alerts.createChannels(this)
+        Steps.start(this)
         val n = notification()
         if (Build.VERSION.SDK_INT >= 34) startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
         else startForeground(NOTIF_ID, n)

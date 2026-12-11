@@ -107,6 +107,8 @@ object I18n {
     }
 
     fun num1(v: Double): String = String.format(t.locale, "%.1f", v)
+    /** Whole number with thousands grouping (6 240 / 6,240 / 6.240). */
+    fun num0(v: Int): String = String.format(t.locale, "%,d", v)
 
     private val HU = Tx(
         locale = Locale("hu"),

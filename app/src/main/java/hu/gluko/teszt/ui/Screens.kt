@@ -62,6 +62,7 @@ import hu.gluko.teszt.Conn
 import hu.gluko.teszt.Entry
 import hu.gluko.teszt.EntryType
 import hu.gluko.teszt.I18n
+import hu.gluko.teszt.h
 import hu.gluko.teszt.Lang
 import hu.gluko.teszt.Point
 import hu.gluko.teszt.x
@@ -182,8 +183,7 @@ fun MainScreen(
                     ValueCard(s, compact = true)
                     StatsRow(s, onStats)
                     SensorNotice(s)
-                    SensorNotice(s)
-                s.message?.let { Card { Text(it, style = MaterialTheme.typography.bodyMedium) } }
+                    s.message?.let { Card { Text(it, style = MaterialTheme.typography.bodyMedium) } }
                 }
                 Column(
                     Modifier.weight(0.64f).fillMaxHeight().verticalScroll(rememberScrollState()),
@@ -204,6 +204,7 @@ fun MainScreen(
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 Header(s, onSettings, onShare, onDiary, onView)
+                SensorNotice(s)
                 ValueCard(s, compact = false)
                 ChartCard(s, onHours, 220.dp)
                 StatsRow(s, onStats)
@@ -458,6 +459,7 @@ class SettingsState(
     val alarmSeconds: Int,
     val theme: Int,
     val language: Int,
+    val stepsOn: Boolean = true, val weightOn: Boolean = true, val bpOn: Boolean = true, val heightCm: Int = 0,
 )
 
 class SettingsActions(
@@ -477,6 +479,7 @@ class SettingsActions(
     val setNightStart: (Int) -> Unit, val setNightEnd: (Int) -> Unit, val setNightLow: (Double) -> Unit, val setNightHigh: (Double) -> Unit, val setAlarmSeconds: (Int) -> Unit, val chooseSound: () -> Unit,
     val setTheme: (Int) -> Unit, val setLanguage: (Int) -> Unit,
     val exportCsv: () -> Unit, val backup: () -> Unit, val restore: () -> Unit,
+    val setModule: (String, Boolean) -> Unit = { _, _ -> }, val editHeight: () -> Unit = {},
 )
 
 @Composable
@@ -698,6 +701,20 @@ fun SettingsScreen(s: SettingsState, a: SettingsActions) {
             }
         }
 
+
+        Section(I18n.h.secModules)
+        Card {
+            Column {
+                SwitchRow(I18n.h.pageSteps, s.stepsOn) { a.setModule("steps", it) }
+                SwitchRow(I18n.h.pageWeight, s.weightOn) { a.setModule("weight", it) }
+                SwitchRow(I18n.h.pageBp, s.bpOn) { a.setModule("bp", it) }
+                Row(Modifier.fillMaxWidth().clickable { a.editHeight() }.padding(vertical = 10.dp)) {
+                    Text(I18n.h.height, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                    Text(if (s.heightCm > 0) "${s.heightCm}" else "–", color = Palette.Accent, style = MaterialTheme.typography.bodyLarge)
+                }
+                Text(I18n.h.modulesText, color = Palette.Dim, style = MaterialTheme.typography.bodyMedium)
+            }
+        }
 
         Section(tx.secLanguage)
         Card { Choice(listOf(tx.langAuto) + Lang.entries.map { it.label }, s.language, a.setLanguage) }

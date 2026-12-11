@@ -87,6 +87,7 @@ class BleService : Service() {
         Settings.get(this) // applies the chosen language
         createChannels(this)
         Sharing.init(this)
+        Steps.start(this)
         thread = HandlerThread("ble").also { it.start() }
         handler = Handler(thread.looper)
     }

@@ -182,6 +182,30 @@ class Settings private constructor(context: Context, file: String = "beallitasok
         get() = p.getBoolean("autoTakeOver", true)
         set(v) = p.edit().putBoolean("autoTakeOver", v).apply()
 
+    // ---------------- optional modules (switching one off hides it, its data stays) ----------------
+
+    var stepsOn: Boolean
+        get() = p.getBoolean("stepsOn", true)
+        set(v) = p.edit().putBoolean("stepsOn", v).apply()
+    var weightOn: Boolean
+        get() = p.getBoolean("weightOn", true)
+        set(v) = p.edit().putBoolean("weightOn", v).apply()
+    var bpOn: Boolean
+        get() = p.getBoolean("bpOn", true)
+        set(v) = p.edit().putBoolean("bpOn", v).apply()
+    /** Daily step minimum. */
+    var stepGoal: Int
+        get() = p.getInt("stepGoal", 6000)
+        set(v) = p.edit().putInt("stepGoal", v).apply()
+    /** Height for the BMI, 0 = not given yet. */
+    var heightCm: Int
+        get() = p.getInt("heightCm", 0)
+        set(v) = p.edit().putInt("heightCm", v).apply()
+    /** Time span of the weight and blood pressure charts in days (0 = all). */
+    var measureDays: Int
+        get() = p.getInt("measureDays", 90)
+        set(v) = p.edit().putInt("measureDays", v).apply()
+
     var chartHours: Int
         get() = p.getInt("chartHours", 6)
         set(v) = p.edit().putInt("chartHours", v).apply()
