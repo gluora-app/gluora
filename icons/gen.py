@@ -51,6 +51,7 @@ ICONS = {
     "nevjegyek":  ("address-book", None, ["com.google.android.contacts", "com.android.contacts/.activities.PeopleActivity",
                                          "com.android.contacts/com.android.contacts.activities.PeopleActivity"]),
     "kamera":     ("camera", None, ["com.android.camera"]),
+    "opera":      ("world", None, ["com.opera.browser", "com.opera.mini.native", "com.opera.gx", "com.opera.browser.beta"]),
     "ryanair":    ("plane", None, ["com.ryanair.cheapflights"]),
 }
 

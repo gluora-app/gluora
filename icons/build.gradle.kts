@@ -10,8 +10,8 @@ android {
         applicationId = "hu.gluora.icons"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.2"
+        versionCode = 3
+        versionName = "0.3"
     }
 
     // Same key as the main app (from GitHub Secrets), so later versions install over this one.
