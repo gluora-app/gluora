@@ -51,6 +51,13 @@ object Steps {
         AppLog.i("Lépés: számláló indul (${if (registered) "rendben" else "sikertelen"})")
     }
 
+    /** Ask the phone to hand over the batched readings now, so an open app shows the current count. */
+    fun flush(context: Context) {
+        start(context)
+        if (!registered) return
+        context.applicationContext.getSystemService(SensorManager::class.java)?.flush(listener)
+    }
+
     @Synchronized
     fun stop(context: Context) {
         if (!registered) return
@@ -72,6 +79,7 @@ object Steps {
             raw >= lastRaw -> raw - lastRaw
             else -> raw                   // the phone was restarted: the counter began from zero
         }
+        if (lastRaw < 0f) AppLog.i("Lépés: első jel a számlálótól")
         lastRaw = raw
         if (add > 0f) days[today] = (days[today] ?: 0) + add.toInt()
         save(c)

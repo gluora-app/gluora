@@ -665,6 +665,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         Alerts.silence(); Alerts.ackSensorEnd(this)
+        Steps.flush(this)
         refresh()
         val adapter = nfc
         if (!settings.usesSensor) return
