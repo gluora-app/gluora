@@ -60,12 +60,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
-private val Bg = Color(0xFF1C1B19)
-private val Card = Color(0xFF262521)
-private val Line = Color(0xFF3A3833)
-private val Cream = Color(0xFFF5F2E9)
-private val Muted = Color(0xFF9C978A)
-private val Checker = Color(0xFF55524B)
+// Gluora színek
+private val Bg = Color(0xFF0F1115)
+private val Card = Color(0xFF181B21)
+private val CardHigh = Color(0xFF22262D)
+private val Line = Color(0xFF3A3F48)
+private val TextC = Color(0xFFECEEF2)
+private val Muted = Color(0xFF8C929E)
+private val Accent = Color(0xFF5EC4A0)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -74,12 +76,12 @@ class MainActivity : ComponentActivity() {
         setContent {
             MaterialTheme(
                 colorScheme = darkColorScheme(
-                    primary = Cream,
+                    primary = Accent,
                     onPrimary = Bg,
                     background = Bg,
                     surface = Card,
-                    onSurface = Cream,
-                    onBackground = Cream
+                    onSurface = TextC,
+                    onBackground = TextC
                 )
             ) {
                 WMScreen()
@@ -112,13 +114,11 @@ fun WMScreen(vm: WMViewModel = viewModel()) {
                 .padding(top = 20.dp, bottom = 110.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Text(
-                "WM",
-                color = Cream,
-                fontSize = 34.sp,
-                fontWeight = FontWeight.Light,
-                letterSpacing = 6.sp
-            )
+            Row(verticalAlignment = Alignment.Bottom) {
+                Text("WM", color = TextC, fontSize = 34.sp, fontWeight = FontWeight.Medium, letterSpacing = 4.sp)
+                Spacer(Modifier.width(10.dp))
+                Text("vízjel", color = Accent, fontSize = 16.sp, modifier = Modifier.padding(bottom = 6.dp))
+            }
             Spacer(Modifier.height(4.dp))
 
             // 1 — Logó
@@ -128,7 +128,7 @@ fun WMScreen(vm: WMViewModel = viewModel()) {
                         Modifier
                             .size(72.dp)
                             .clip(RoundedCornerShape(12.dp))
-                            .background(Checker),
+                            .background(CardHigh),
                         contentAlignment = Alignment.Center
                     ) {
                         val l = vm.logo
@@ -172,7 +172,7 @@ fun WMScreen(vm: WMViewModel = viewModel()) {
             StepCard(number = 3, title = "Méret és láthatóság") {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("A kép szélességének", color = Muted, fontSize = 14.sp, modifier = Modifier.weight(1f))
-                    Text("${vm.percent}%", color = Cream, fontSize = 22.sp, fontWeight = FontWeight.Medium)
+                    Text("${vm.percent}%", color = TextC, fontSize = 22.sp, fontWeight = FontWeight.Medium)
                 }
                 Slider(
                     value = vm.percent.toFloat(),
@@ -180,15 +180,15 @@ fun WMScreen(vm: WMViewModel = viewModel()) {
                     valueRange = 5f..100f,
                     enabled = !vm.busy,
                     colors = SliderDefaults.colors(
-                        thumbColor = Cream,
-                        activeTrackColor = Cream,
+                        thumbColor = Accent,
+                        activeTrackColor = Accent,
                         inactiveTrackColor = Line
                     )
                 )
                 Spacer(Modifier.height(8.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Láthatóság", color = Muted, fontSize = 14.sp, modifier = Modifier.weight(1f))
-                    Text("${vm.opacity}%", color = Cream, fontSize = 22.sp, fontWeight = FontWeight.Medium)
+                    Text("${vm.opacity}%", color = TextC, fontSize = 22.sp, fontWeight = FontWeight.Medium)
                 }
                 Slider(
                     value = vm.opacity.toFloat(),
@@ -196,8 +196,8 @@ fun WMScreen(vm: WMViewModel = viewModel()) {
                     valueRange = 10f..100f,
                     enabled = !vm.busy,
                     colors = SliderDefaults.colors(
-                        thumbColor = Cream,
-                        activeTrackColor = Cream,
+                        thumbColor = Accent,
+                        activeTrackColor = Accent,
                         inactiveTrackColor = Line
                     )
                 )
@@ -216,7 +216,7 @@ fun WMScreen(vm: WMViewModel = viewModel()) {
                 }
             }
 
-            vm.error?.let { Text(it, color = Color(0xFFE0A090), fontSize = 14.sp) }
+            vm.error?.let { Text(it, color = Color(0xFFF06E6E), fontSize = 14.sp) }
         }
 
         // Alsó gomb / állapot
@@ -229,7 +229,7 @@ fun WMScreen(vm: WMViewModel = viewModel()) {
         ) {
             when (val s = vm.state) {
                 is RunState.Running -> {
-                    Text("Készül: ${s.done} / ${s.total}", color = Cream, fontSize = 15.sp)
+                    Text("Készül: ${s.done} / ${s.total}", color = TextC, fontSize = 15.sp)
                     Spacer(Modifier.height(10.dp))
                     LinearProgressIndicator(
                         progress = { if (s.total == 0) 0f else s.done.toFloat() / s.total },
@@ -237,7 +237,7 @@ fun WMScreen(vm: WMViewModel = viewModel()) {
                             .fillMaxWidth()
                             .height(6.dp)
                             .clip(RoundedCornerShape(3.dp)),
-                        color = Cream,
+                        color = Accent,
                         trackColor = Line
                     )
                 }
@@ -245,7 +245,7 @@ fun WMScreen(vm: WMViewModel = viewModel()) {
                     Text(
                         "Kész! ${s.saved} kép a Galériában (Képek / WM)" +
                             if (s.failed > 0) " · ${s.failed} nem sikerült" else "",
-                        color = Cream, fontSize = 15.sp
+                        color = TextC, fontSize = 15.sp
                     )
                     Spacer(Modifier.height(10.dp))
                     MainButton("Újabb képek", enabled = true) { vm.reset() }
@@ -275,13 +275,14 @@ private fun StepCard(number: Int, title: String, content: @Composable () -> Unit
             Box(
                 Modifier
                     .size(26.dp)
-                    .border(1.dp, Cream, RoundedCornerShape(13.dp)),
+                    .clip(RoundedCornerShape(13.dp))
+                    .background(Accent),
                 contentAlignment = Alignment.Center
             ) {
-                Text("$number", color = Cream, fontSize = 13.sp)
+                Text("$number", color = Bg, fontSize = 13.sp, fontWeight = FontWeight.Bold)
             }
             Spacer(Modifier.width(12.dp))
-            Text(title, color = Cream, fontSize = 18.sp, fontWeight = FontWeight.Medium)
+            Text(title, color = TextC, fontSize = 18.sp, fontWeight = FontWeight.Medium)
         }
         Spacer(Modifier.height(14.dp))
         content()
@@ -293,11 +294,11 @@ private fun OutlineButton(text: String, enabled: Boolean, onClick: () -> Unit) {
     Box(
         Modifier
             .clip(RoundedCornerShape(12.dp))
-            .border(1.dp, if (enabled) Cream else Line, RoundedCornerShape(12.dp))
+            .border(1.dp, if (enabled) Accent else Line, RoundedCornerShape(12.dp))
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 18.dp, vertical = 12.dp)
     ) {
-        Text(text, color = if (enabled) Cream else Muted, fontSize = 15.sp)
+        Text(text, color = if (enabled) Accent else Muted, fontSize = 15.sp, fontWeight = FontWeight.Medium)
     }
 }
 
@@ -311,7 +312,7 @@ private fun MainButton(text: String, enabled: Boolean, onClick: () -> Unit) {
             .height(56.dp),
         shape = RoundedCornerShape(16.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = Cream,
+            containerColor = Accent,
             contentColor = Bg,
             disabledContainerColor = Line,
             disabledContentColor = Muted
@@ -342,7 +343,7 @@ private fun Thumb(uri: Uri) {
             .size(64.dp)
             .aspectRatio(1f)
             .clip(RoundedCornerShape(10.dp))
-            .background(Line)
+            .background(CardHigh)
     ) {
         bmp?.let {
             Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
