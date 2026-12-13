@@ -113,10 +113,11 @@ object Watermark {
     // ---------------------------------------------------------------- rárajzolás
 
     /**
-     * A logót a kép jobb alsó sarkába rajzolja.
+     * A logót a kép közepére rajzolja, áttetszően.
      * [percent] = a logó szélessége a kép szélességének hány százaléka.
+     * [opacity] = mennyire látszik a logó (10–100%).
      */
-    fun stamp(base: Bitmap, logo: Bitmap, percent: Int) {
+    fun stamp(base: Bitmap, logo: Bitmap, percent: Int, opacity: Int) {
         val margin = min(base.width, base.height) * 0.03f
         var lw = base.width * percent / 100f
         var lh = lw * logo.height / logo.width
@@ -126,11 +127,13 @@ object Watermark {
         if (lw > maxW) { lw = maxW; lh = lw * logo.height / logo.width }
         if (lh > maxH) { lh = maxH; lw = lh * logo.width / logo.height }
 
-        val left = base.width - margin - lw
-        val top = base.height - margin - lh
+        val left = (base.width - lw) / 2f
+        val top = (base.height - lh) / 2f
 
         val scaled = downscaleForTarget(logo, lw.roundToInt())
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
+            alpha = (opacity.coerceIn(0, 100) * 255 / 100)
+        }
         Canvas(base).drawBitmap(scaled, null, RectF(left, top, left + lw, top + lh), paint)
         if (scaled !== logo) scaled.recycle()
     }
@@ -149,7 +152,7 @@ object Watermark {
     // ---------------------------------------------------------------- mentés
 
     /** Feldolgoz egy képet és elmenti a Galériába. Visszaadja az új fájl nevét. */
-    fun processAndSave(context: Context, src: Uri, logo: Bitmap, percent: Int): String {
+    fun processAndSave(context: Context, src: Uri, logo: Bitmap, percent: Int, opacity: Int): String {
         val cr = context.contentResolver
 
         var displayName = "kep.jpg"
@@ -182,7 +185,7 @@ object Watermark {
 
         val bmp = decode(cr, src)
         try {
-            stamp(bmp, logo, percent)
+            stamp(bmp, logo, percent, opacity)
 
             val values = ContentValues().apply {
                 put(MediaStore.MediaColumns.DISPLAY_NAME, outName)

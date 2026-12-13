@@ -169,7 +169,7 @@ fun WMScreen(vm: WMViewModel = viewModel()) {
             }
 
             // 3 — Méret
-            StepCard(number = 3, title = "Méret") {
+            StepCard(number = 3, title = "Méret és láthatóság") {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("A kép szélességének", color = Muted, fontSize = 14.sp, modifier = Modifier.weight(1f))
                     Text("${vm.percent}%", color = Cream, fontSize = 22.sp, fontWeight = FontWeight.Medium)
@@ -178,6 +178,22 @@ fun WMScreen(vm: WMViewModel = viewModel()) {
                     value = vm.percent.toFloat(),
                     onValueChange = { vm.changePercent(it.roundToInt()) },
                     valueRange = 5f..100f,
+                    enabled = !vm.busy,
+                    colors = SliderDefaults.colors(
+                        thumbColor = Cream,
+                        activeTrackColor = Cream,
+                        inactiveTrackColor = Line
+                    )
+                )
+                Spacer(Modifier.height(8.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Láthatóság", color = Muted, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                    Text("${vm.opacity}%", color = Cream, fontSize = 22.sp, fontWeight = FontWeight.Medium)
+                }
+                Slider(
+                    value = vm.opacity.toFloat(),
+                    onValueChange = { vm.changeOpacity(it.roundToInt()) },
+                    valueRange = 10f..100f,
                     enabled = !vm.busy,
                     colors = SliderDefaults.colors(
                         thumbColor = Cream,

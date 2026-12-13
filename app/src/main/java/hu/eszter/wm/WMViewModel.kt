@@ -35,6 +35,8 @@ class WMViewModel(app: Application) : AndroidViewModel(app) {
         private set
     var percent by mutableIntStateOf(prefs.getInt("percent", 25))
         private set
+    var opacity by mutableIntStateOf(prefs.getInt("opacity", 40))
+        private set
     var preview by mutableStateOf<Bitmap?>(null)
         private set
     var state by mutableStateOf<RunState>(RunState.Idle)
@@ -97,16 +99,24 @@ class WMViewModel(app: Application) : AndroidViewModel(app) {
         rebuildPreview(immediate = false)
     }
 
+    fun changeOpacity(o: Int) {
+        if (o == opacity) return
+        opacity = o
+        prefs.edit().putInt("opacity", o).apply()
+        rebuildPreview(immediate = false)
+    }
+
     private fun rebuildPreview(immediate: Boolean) {
         previewJob?.cancel()
         val base = previewBase ?: run { preview = null; return }
         val l = logo
         val p = percent
+        val o = opacity
         previewJob = viewModelScope.launch {
             if (!immediate) delay(30)
             val result = withContext(Dispatchers.Default) {
                 val copy = base.copy(Bitmap.Config.ARGB_8888, true)
-                if (l != null) Watermark.stamp(copy, l, p)
+                if (l != null) Watermark.stamp(copy, l, p, o)
                 copy
             }
             preview = result
@@ -118,6 +128,7 @@ class WMViewModel(app: Application) : AndroidViewModel(app) {
         val list = images
         if (list.isEmpty() || busy) return
         val p = percent
+        val o = opacity
         viewModelScope.launch {
             var saved = 0
             var failed = 0
@@ -125,7 +136,7 @@ class WMViewModel(app: Application) : AndroidViewModel(app) {
             for ((i, uri) in list.withIndex()) {
                 val ok = withContext(Dispatchers.IO) {
                     try {
-                        Watermark.processAndSave(getApplication<Application>(), uri, l, p)
+                        Watermark.processAndSave(getApplication<Application>(), uri, l, p, o)
                         true
                     } catch (e: Throwable) {
                         false
