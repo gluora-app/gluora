@@ -5,6 +5,9 @@ on:
     branches: [ wm ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -46,3 +49,12 @@ jobs:
         with:
           name: WM-apk
           path: WM.apk
+
+      - name: Állandó letöltési link frissítése
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete wm-latest -y --cleanup-tag -R "$GITHUB_REPOSITORY" || true
+          gh release create wm-latest WM.apk -R "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --prerelease --latest=false \
+            --title "WM (Eszter)" --notes "A WM vízjelező app legfrissebb verziója."
