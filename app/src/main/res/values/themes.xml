@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.WM" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/wm_bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+    <color name="wm_bg">#1C1B19</color>
+    <color name="wm_cream">#F5F2E9</color>
+</resources>

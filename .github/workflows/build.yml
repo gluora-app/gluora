@@ -1,0 +1,48 @@
+name: APK építése
+
+on:
+  push:
+    branches: [ wm ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+
+      - name: Aláíró kulcs (ha van a Secrets-ben)
+        env:
+          KS: ${{ secrets.SIGNING_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS" ]; then
+            echo "$KS" | base64 -d > "$RUNNER_TEMP/wm.jks"
+            echo "WM_KEYSTORE=$RUNNER_TEMP/wm.jks" >> "$GITHUB_ENV"
+            echo "Saját kulccsal írom alá."
+          else
+            echo "Nincs kulcs a Secrets-ben, debug kulccsal írom alá."
+          fi
+
+      - name: Fordítás
+        env:
+          WM_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          WM_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          WM_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: gradle assembleRelease --no-daemon
+
+      - name: APK átnevezése
+        run: cp app/build/outputs/apk/release/app-release.apk WM.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WM-apk
+          path: WM.apk
